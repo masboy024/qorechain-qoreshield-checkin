@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-8526950dad96f8c278926cf8258ae362d790387d",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.23.0"
+  },
+  "userSourceNameMap": {
+    "contracts/QoreShieldCheckIn.sol": "project/contracts/QoreShieldCheckIn.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/QoreShieldCheckIn.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\n/// @title QoreShieldCheckIn\n/// @notice The check-in board of QoreShield Check-in, a QoreChain\n///         \"Build Before Q-Day\" (Quantum Pass) project.\n///\n/// Every call to `checkIn()` is one hybrid-authorised visit: on QoreChain an\n/// EVM transaction is only admitted while the sender's EVM authorisation\n/// window is live, and that window itself is opened by a native transaction\n/// signed with BOTH a classical secp256k1 key and a post-quantum ML-DSA-87\n/// key (the chain answers with a `pqc_hybrid_verify` event, status\n/// `verified`). This contract keeps the public, on-chain history of those\n/// check-ins: who checked in, which number their check-in was, and when.\n///\n/// The history is the point of the dApp: anyone can read it back from the\n/// chain (see `recentHistory`), so a judge can re-run the demo with one\n/// click and watch the list grow, instead of trusting a screenshot.\ncontract QoreShieldCheckIn {\n    /// @notice One recorded check-in.\n    struct CheckIn {\n        address checker;\n        uint256 count;\n        uint256 timestamp;\n    }\n\n    /// @notice Total number of check-ins ever recorded.\n    uint256 public totalCheckIns;\n\n    /// @notice How many times each address has checked in.\n    mapping(address => uint256) public checkInsOf;\n\n    CheckIn[] private _history;\n\n    /// @notice Emitted on every check-in.\n    event CheckedIn(address indexed checker, uint256 count, uint256 timestamp);\n\n    /// @notice Record a check-in for the caller.\n    function checkIn() external {\n        totalCheckIns += 1;\n        checkInsOf[msg.sender] += 1;\n        _history.push(CheckIn(msg.sender, totalCheckIns, block.timestamp));\n        emit CheckedIn(msg.sender, totalCheckIns, block.timestamp);\n    }\n\n    /// @notice Number of entries in the on-chain history.\n    function historyLength() external view returns (uint256) {\n        return _history.length;\n    }\n\n    /// @notice The most recent `limit` check-ins, oldest first.\n    /// @dev Pass 0 (or a limit above the length) to read the whole history.\n    function recentHistory(uint256 limit) external view returns (CheckIn[] memory) {\n        uint256 len = _history.length;\n        uint256 n = (limit == 0 || limit > len) ? len : limit;\n        CheckIn[] memory out = new CheckIn[](n);\n        for (uint256 i = 0; i < n; i++) {\n            out[i] = _history[len - n + i];\n        }\n        return out;\n    }\n}\n"
+      }
+    }
+  }
+}
