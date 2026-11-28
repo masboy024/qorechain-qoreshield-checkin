@@ -1,0 +1,18 @@
+# Secrets — never commit keys, seed phrases or .env files
+.env
+*.env
+!.env.example
+secrets/
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+artifacts/
+cache/
+ignition/deployments/*/journal.jsonl
+
+# OS / editor
+.DS_Store
+*.log
